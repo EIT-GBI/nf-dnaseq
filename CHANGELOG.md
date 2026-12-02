@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** `variant_callers` is now a comma-separated **string**
+  (`'bcftools,deepvariant'`) everywhere, not a YAML list. A params file still
+  carrying a list now fails validation with a message naming the new form.
+  `params.cluster.yaml` and `params.example.yaml` are updated; the pipeline
+  behaves exactly as before once the value is converted. The CLI form
+  (`--variant_callers bcftools,deepvariant`) is unchanged. A single type is
+  needed so the parameter can be described in `nextflow_schema.json`, which a
+  launch platform reads to build its run form.
+
 ### Fixed
 
 - Samplesheet rows without `R1`/`R2` now also find their reads in a folder
@@ -25,6 +36,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `nextflow_schema.json`: a full nf-core-style parameter schema covering every
+  parameter, grouped into Input/output, Read trimming, Alignment, Variant
+  calling and Advanced. This is what a launch platform (Seqera Platform,
+  Sauron) reads to build its run form, and what documents the allowed values.
+- `assets/schema_input.json`: a schema for the samplesheet CSV, so a missing
+  `reference`, a duplicate `sample` or a non-FASTQ `R1`/`R2` is reported
+  per-row before any process runs.
+- Parameter validation at run time via the `nf-schema` plugin (pinned to
+  `3.1.0`): `validateParameters()` runs at the top of the workflow and checks
+  every parameter, and the samplesheet, against the schema.
 - Samplesheet `R1`/`R2` columns are optional when `fastq_dir` is set: rows
   without them find `<sample>_*R1*.fastq.gz` / `_*R2*` in `fastq_dir`.
 - `manifest {}` block declaring the pipeline name, version and a minimum

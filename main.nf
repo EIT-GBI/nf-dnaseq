@@ -25,10 +25,21 @@ include {BCFTOOLS_CSV} from './modules/bcftools/csv/main.nf'
 include {BCFTOOLS_VCF} from './modules/bcftools/vcf/main.nf'
 include {refFasta; bwaIndexFor; bwaIndexExists; faidxFor; faidxExists} from './modules/utils/references.nf'
 
+//
+// Parameter validation against nextflow_schema.json (nf-schema plugin)
+//
+include {validateParameters} from 'plugin/nf-schema'
+
 
 workflow {
 
     main:
+
+    // Validate every param against nextflow_schema.json before anything runs:
+    // types, allowed values, required params, and the samplesheet's columns
+    // (via assets/schema_input.json). The same schema is what a launch
+    // platform reads to build its run form, so the two stay in step.
+    validateParameters()
 
     // Some basic checks on the input parameters
     if (!(params.alignment.device in ['cpu', 'gpu'])){

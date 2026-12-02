@@ -35,12 +35,14 @@ alignment:
 # and coverage tracks.
 skip_variant_calling: false
 
-# Variant calling: any of bcftools, deepvariant, mutect2
+# Variant calling: a comma-separated list, any of bcftools, deepvariant, mutect2.
 # Ignored when skip_variant_calling is true.
-variant_callers:
-  - bcftools
-  - deepvariant
-#  - mutect2
+#
+# bcftools runs on CPU. deepvariant and mutect2 are Parabricks tools and need a
+# GPU node, so drop them from the list if you are not aligning on GPU:
+#   variant_callers: 'bcftools'
+#   variant_callers: 'bcftools,deepvariant,mutect2'
+variant_callers: 'bcftools,deepvariant'
 
 # Variant filtering thresholds
 min_mapq: 20

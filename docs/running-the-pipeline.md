@@ -406,7 +406,7 @@ Settings you may want later, further down the same file:
 | --- | --- |
 | `alignment: device:` | `cpu` (default) or `gpu` for the much faster Parabricks alignment |
 | `skip_variant_calling:` | `true` to stop after alignment and coverage |
-| `variant_callers:` | `bcftools` (CPU), `deepvariant`, `mutect2` (both GPU) |
+| `variant_callers:` | comma-separated: `bcftools` (CPU), `deepvariant`, `mutect2` (both GPU) |
 | `min_depth`, `min_qual` | how strict variant calling is |
 
 The full list is in
@@ -863,14 +863,11 @@ Use **full paths**, not `~`. Run `pwd` in a folder to see its full path.
 > joins them, so the example above looks for
 > `/Users/you/references/sarscov2/genome.fasta`.
 
-Then find the `variant_callers` block further down and **comment out
-`deepvariant`**, so only `bcftools` is left:
+Then find the `variant_callers` line further down and **cut `deepvariant`**,
+so only `bcftools` is left:
 
 ```yaml
-variant_callers:
-  - bcftools
-#  - deepvariant
-#  - mutect2
+variant_callers: 'bcftools'
 ```
 
 This one matters. The file ships with `deepvariant` switched on, and

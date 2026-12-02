@@ -269,25 +269,24 @@ These live in `params.cluster.yaml`:
 | `trimmer` | `fastp` (`cutadapt` not yet implemented) |
 | `platform` | Sequencing platform recorded as `PL` in the BAM read group, for samples whose samplesheet row does not set one. Unset records `ILLUMINA` |
 | `skip_variant_calling` | `true` to skip variant calling entirely: no output from any caller, and no consensus; `false` (default) to run it |
-| `variant_callers` | List: any of `bcftools`, `deepvariant`, `mutect2`. Ignored when `skip_variant_calling` is `true` |
+| `variant_callers` | Comma-separated list: any of `bcftools`, `deepvariant`, `mutect2`. Ignored when `skip_variant_calling` is `true` |
 | `min_mapq`, `min_qual`, `min_depth`, `ploidy` | bcftools calling/filtering thresholds |
 | `ucsc_dir` | Only for **local** runs (path to `bedGraphToBigWig`); ignored on the cluster |
 
-Example `variant_callers` block (YAML list — comment/uncomment to choose):
+Example `variant_callers` values (one string, comma-separated — no spaces needed):
 
 ```yaml
-variant_callers:
-  - bcftools
-  - deepvariant
-#  - mutect2
+variant_callers: 'bcftools'
+variant_callers: 'bcftools,deepvariant'
+variant_callers: 'bcftools,deepvariant,mutect2'
 ```
 
-> **Mind the two different defaults.** The block above is what
-> `params.cluster.yaml` ships with, so a run using that file unedited requests
+> **Mind the two different defaults.** `params.cluster.yaml` ships with
+> `'bcftools,deepvariant'`, so a run using that file unedited requests
 > **`deepvariant`, which is GPU-only** - it will queue for GPU nodes even if you
 > aligned on CPU. The pipeline's own default in `nextflow.config` is
-> `['bcftools']` alone, which is what you get with no params file. Drop the
-> `deepvariant` line unless you want the GPU path.
+> `'bcftools'` alone, which is what you get with no params file. Cut
+> `deepvariant` from the list unless you want the GPU path.
 
 To skip variant calling altogether, leave `variant_callers` as it is and set:
 
@@ -298,6 +297,29 @@ skip_variant_calling: true
 The run then stops after coverage: trimming, FastQC, alignment, flagstat and
 bigwig still happen, and `variants/` and `consensus/` are simply not produced.
 The consensus goes with the callers because it is built from the bcftools calls.
+
+### The parameter schema
+
+Every parameter above is declared in
+[`nextflow_schema.json`](nextflow_schema.json): its type, its allowed values,
+whether it is required, and the text that describes it. Two things read it:
+
+- **Launch platforms** (Seqera Platform, Sauron) build their run form from it,
+  so the fields, the dropdowns and the help text you see there come from this
+  file.
+- **The pipeline itself**, through the `nf-schema` plugin. `validateParameters()`
+  runs before any process starts, so a typo like `--trimmer bowtie2` or a
+  missing `reference_dir` stops the run in a second with a message naming the
+  problem, instead of failing halfway through.
+
+The samplesheet has its own schema,
+[`assets/schema_input.json`](assets/schema_input.json), checked at the same
+moment: a row missing `reference`, a duplicated `sample`, or an `R1` that is
+not a FASTQ is reported with its row number.
+
+**Adding or renaming a parameter means editing the schema too.** A parameter
+missing from the schema is only warned about, never rejected — so it keeps
+working, but it is undocumented, unvalidated, and invisible to the launch form.
 
 ---
 
@@ -358,7 +380,7 @@ nextflow run main.nf -params-file params.cluster.yaml -profile cluster \
 
 **Gotchas:**
 - Nested params use dotted notation: `--alignment.device gpu` (not `--device`, which is unused).
-- List params (`variant_callers`) must be a **comma-separated string** on the CLI — the pipeline splits it. You **cannot** repeat `--variant_callers` to add items; the last one wins.
+- `variant_callers` is a **comma-separated string** everywhere, on the CLI and in a params file — the pipeline splits it. You **cannot** repeat `--variant_callers` to add items; the last one wins.
 - Scalars (numbers, strings, `cpu`/`gpu`) work directly on the CLI.
 - Boolean params need an explicit value: `--skip_variant_calling true`, not a bare `--skip_variant_calling`.
 
