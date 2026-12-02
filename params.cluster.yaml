@@ -26,8 +26,7 @@ reference_dir: null
 trimmer: 'fastp'
 
 # Alignment
-alignment:
-  device: 'cpu' # 'cpu' for bwa+samtools, 'gpu' for Parabricks
+alignment_device: 'cpu' # 'cpu' for bwa+samtools, 'gpu' for Parabricks
 
 # Set to true to skip variant calling altogether: no output from any caller
 # (bcftools BCF/VCF/CSV, DeepVariant or Mutect2 VCFs) and no consensus, whatever
@@ -35,14 +34,12 @@ alignment:
 # and coverage tracks.
 skip_variant_calling: false
 
-# Variant calling: a comma-separated list, any of bcftools, deepvariant, mutect2.
+# Variant calling: any of bcftools, deepvariant, mutect2
 # Ignored when skip_variant_calling is true.
-#
-# bcftools runs on CPU. deepvariant and mutect2 are Parabricks tools and need a
-# GPU node, so drop them from the list if you are not aligning on GPU:
-#   variant_callers: 'bcftools'
-#   variant_callers: 'bcftools,deepvariant,mutect2'
-variant_callers: 'bcftools,deepvariant'
+variant_callers:
+  - bcftools
+  - deepvariant
+#  - mutect2
 
 # Variant filtering thresholds
 min_mapq: 20

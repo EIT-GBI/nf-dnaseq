@@ -90,23 +90,16 @@
             "fa_icon": "fas fa-align-left",
             "description": "Which aligner the reads go through.",
             "properties": {
-                "alignment": {
-                    "type": "object",
-                    "description": "Alignment settings.",
-                    "fa_icon": "fas fa-align-left",
-                    "properties": {
-                        "device": {
-                            "type": "string",
-                            "default": "cpu",
-                            "enum": [
-                                "cpu",
-                                "gpu"
-                            ],
-                            "description": "Run alignment on CPU (bwa + samtools) or GPU (Parabricks fq2bam).",
-                            "help_text": "`gpu` needs a GPU node and the Parabricks container; on the cluster that means the GPU queue. Set it on the command line as `--alignment.device gpu`.",
-                            "fa_icon": "fas fa-microchip"
-                        }
-                    }
+                "alignment_device": {
+                    "type": "string",
+                    "default": "cpu",
+                    "enum": [
+                        "cpu",
+                        "gpu"
+                    ],
+                    "description": "Run alignment on CPU (bwa + samtools) or GPU (Parabricks fq2bam).",
+                    "help_text": "`gpu` needs a GPU node and the Parabricks container; on the cluster that means the GPU queue. Set it on the command line as `--alignment_device gpu`.",
+                    "fa_icon": "fas fa-microchip"
                 }
             }
         },
@@ -127,8 +120,8 @@
                     "default": "bcftools",
                     "pattern": "^\\s*(bcftools|deepvariant|mutect2|mutect)(\\s*,\\s*(bcftools|deepvariant|mutect2|mutect))*\\s*$",
                     "errorMessage": "Must be one or more of 'bcftools', 'deepvariant', 'mutect2', separated by commas, for example 'bcftools,deepvariant'",
-                    "description": "Comma-separated list of variant callers to run.",
-                    "help_text": "Any of `bcftools`, `deepvariant`, `mutect2`, for example `bcftools,deepvariant`. `deepvariant` and `mutect2` are Parabricks tools and need a GPU. Ignored when `skip_variant_calling` is true.",
+                    "description": "Variant callers to run.",
+                    "help_text": "Any of `bcftools`, `deepvariant`, `mutect2`. On the command line and in this form, comma-separated (`bcftools,deepvariant`); in a params file, either that or a YAML list. `deepvariant` and `mutect2` are Parabricks tools and need a GPU. Ignored when `skip_variant_calling` is true.",
                     "fa_icon": "fas fa-list-ul"
                 },
                 "min_mapq": {
@@ -175,20 +168,12 @@
                     "help_text": "Leave unset when the bedtools container provides them, which is the case for every containerised profile.",
                     "fa_icon": "fas fa-folder"
                 },
-                "scripts": {
-                    "type": "object",
-                    "description": "Helper scripts bundled with the pipeline, resolved relative to the project directory.",
+                "scripts_py_samplesheet": {
+                    "type": "string",
+                    "default": "./scripts/generate_samplesheet.py",
+                    "description": "Script that builds a samplesheet from `fastq_dir`, resolved relative to the project directory.",
                     "hidden": true,
-                    "fa_icon": "fas fa-file-code",
-                    "properties": {
-                        "py_samplesheet": {
-                            "type": "string",
-                            "default": "./scripts/generate_samplesheet.py",
-                            "description": "Script that builds a samplesheet from `fastq_dir`.",
-                            "hidden": true,
-                            "fa_icon": "fas fa-file-code"
-                        }
-                    }
+                    "fa_icon": "fas fa-file-code"
                 }
             }
         }

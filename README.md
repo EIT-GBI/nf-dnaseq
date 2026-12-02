@@ -32,7 +32,7 @@ flowchart TD
     A[FASTQ files] --> B[PREPARE_SAMPLESHEET<br/><i>build samplesheet.csv</i>]
     B --> C[FASTP_TRIM<br/><i>adapter/quality trimming</i>]
     C --> D[FASTQC_FASTQC<br/><i>read QC</i>]
-    C --> E{alignment.device}
+    C --> E{alignment_device}
 
     E -->|cpu| F[BWA_MEM + SAMTOOLS_INDEX]
     E -->|gpu| G[PARABRICKS_FQ2BAM<br/><i>GPU alignment</i>]
@@ -59,7 +59,7 @@ flowchart TD
 | Germline calling | `bcftools` | Parabricks `deepvariant` |
 | Somatic calling | — | Parabricks `mutectcaller` (`mutect2`) |
 
-> **Note:** `deepvariant` and `mutect2` are **GPU-only** (Parabricks), regardless of `alignment.device`. If you request either of those callers, the run needs GPU nodes even if you aligned on CPU. `bcftools` is CPU-only.
+> **Note:** `deepvariant` and `mutect2` are **GPU-only** (Parabricks), regardless of `alignment_device`. If you request either of those callers, the run needs GPU nodes even if you aligned on CPU. `bcftools` is CPU-only.
 
 ---
 
@@ -265,28 +265,36 @@ These live in `params.cluster.yaml`:
 | `reference_genome` | Reference FASTA, **relative to** `reference_dir` |
 | `reference_dir` | Root directory holding reference genomes + indexes |
 | `outdir` | Where published results go |
-| `alignment.device` | `cpu` (bwa/samtools) or `gpu` (Parabricks fq2bam) |
+| `alignment_device` | `cpu` (bwa/samtools) or `gpu` (Parabricks fq2bam) |
 | `trimmer` | `fastp` (`cutadapt` not yet implemented) |
 | `platform` | Sequencing platform recorded as `PL` in the BAM read group, for samples whose samplesheet row does not set one. Unset records `ILLUMINA` |
 | `skip_variant_calling` | `true` to skip variant calling entirely: no output from any caller, and no consensus; `false` (default) to run it |
-| `variant_callers` | Comma-separated list: any of `bcftools`, `deepvariant`, `mutect2`. Ignored when `skip_variant_calling` is `true` |
+| `variant_callers` | List: any of `bcftools`, `deepvariant`, `mutect2`. Ignored when `skip_variant_calling` is `true` |
 | `min_mapq`, `min_qual`, `min_depth`, `ploidy` | bcftools calling/filtering thresholds |
 | `ucsc_dir` | Only for **local** runs (path to `bedGraphToBigWig`); ignored on the cluster |
 
-Example `variant_callers` values (one string, comma-separated — no spaces needed):
+Example `variant_callers` block (YAML list — comment/uncomment to choose):
 
 ```yaml
-variant_callers: 'bcftools'
-variant_callers: 'bcftools,deepvariant'
-variant_callers: 'bcftools,deepvariant,mutect2'
+variant_callers:
+  - bcftools
+  - deepvariant
+#  - mutect2
 ```
 
-> **Mind the two different defaults.** `params.cluster.yaml` ships with
-> `'bcftools,deepvariant'`, so a run using that file unedited requests
+A comma-separated string does the same thing and is the only form the command
+line accepts, so both of these are valid in a params file too:
+
+```yaml
+variant_callers: 'bcftools,deepvariant'
+```
+
+> **Mind the two different defaults.** The block above is what
+> `params.cluster.yaml` ships with, so a run using that file unedited requests
 > **`deepvariant`, which is GPU-only** - it will queue for GPU nodes even if you
 > aligned on CPU. The pipeline's own default in `nextflow.config` is
-> `'bcftools'` alone, which is what you get with no params file. Cut
-> `deepvariant` from the list unless you want the GPU path.
+> `'bcftools'` alone, which is what you get with no params file. Drop the
+> `deepvariant` line unless you want the GPU path.
 
 To skip variant calling altogether, leave `variant_callers` as it is and set:
 
@@ -321,6 +329,14 @@ not a FASTQ is reported with its row number.
 missing from the schema is only warned about, never rejected — so it keeps
 working, but it is undocumented, unvalidated, and invisible to the launch form.
 
+One parameter is deliberately exempt from run-time validation:
+`variant_callers`, because it has two valid spellings — a YAML list in a
+params file, a comma-separated string on the command line and in
+`nextflow.config` — and a JSON schema allows only one type. The schema
+declares it as the string form, which is what `nf-core pipelines schema lint`
+can check and what a launch form renders; `main.nf` checks the caller names
+itself, which covers both spellings.
+
 ---
 
 
@@ -354,7 +370,7 @@ Switch to the GPU alignment path for one run:
 
 ```bash
 nextflow run main.nf -params-file params.cluster.yaml -profile cluster \
-  --alignment.device gpu -resume
+  --alignment_device gpu -resume
 ```
 
 Change calling thresholds on the fly:
@@ -379,8 +395,8 @@ nextflow run main.nf -params-file params.cluster.yaml -profile cluster \
 ```
 
 **Gotchas:**
-- Nested params use dotted notation: `--alignment.device gpu` (not `--device`, which is unused).
-- `variant_callers` is a **comma-separated string** everywhere, on the CLI and in a params file — the pipeline splits it. You **cannot** repeat `--variant_callers` to add items; the last one wins.
+- Every parameter is flat: `--alignment_device gpu`, not `--alignment.device gpu`. (It was nested in earlier releases — see the changelog.)
+- List params (`variant_callers`) must be a **comma-separated string** on the CLI — the pipeline splits it. You **cannot** repeat `--variant_callers` to add items; the last one wins.
 - Scalars (numbers, strings, `cpu`/`gpu`) work directly on the CLI.
 - Boolean params need an explicit value: `--skip_variant_calling true`, not a bare `--skip_variant_calling`.
 

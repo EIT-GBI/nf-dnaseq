@@ -42,8 +42,19 @@ workflow {
     validateParameters()
 
     // Some basic checks on the input parameters
-    if (!(params.alignment.device in ['cpu', 'gpu'])){
-        error "Invalid value for params.alignment.device: ${params.alignment.device}. Use 'cpu' for bwa+samtools or 'gpu' for Parabricks."
+    // These two were nested parameters until they were flattened. Nextflow
+    // accepts an unknown params-file key without complaint, so a file still
+    // carrying `alignment: device: gpu` would otherwise run on CPU in silence
+    // - a slow surprise on a cluster, not an error. Catch it by name instead.
+    if (params.containsKey('alignment')) {
+        error "params.alignment is no longer used. 'alignment.device' is now the flat parameter 'alignment_device': in a params file write `alignment_device: 'gpu'`, and on the command line `--alignment_device gpu`."
+    }
+    if (params.containsKey('scripts')) {
+        error "params.scripts is no longer used. 'scripts.py_samplesheet' is now the flat parameter 'scripts_py_samplesheet'."
+    }
+
+    if (!(params.alignment_device in ['cpu', 'gpu'])){
+        error "Invalid value for params.alignment_device: ${params.alignment_device}. Use 'cpu' for bwa+samtools or 'gpu' for Parabricks."
     }
 
     if (!(params.trimmer in ['fastp', 'cutadapt'])){
@@ -69,7 +80,7 @@ workflow {
     }
     else if (params.fastq_dir && params.reference_genome) {
         PREPARE_SAMPLESHEET(
-            file("${projectDir}/" + params.scripts.py_samplesheet), 
+            file("${projectDir}/" + params.scripts_py_samplesheet), 
             file(params.fastq_dir), 
             params.reference_genome
             )
@@ -91,6 +102,16 @@ workflow {
         callers = (params.variant_callers instanceof List)
             ? params.variant_callers
             : "${params.variant_callers}".tokenize(',')*.trim()
+    }
+
+    // variant_callers is exempt from schema validation, because it has two
+    // valid spellings and a schema allows one type (see nextflow.config), so
+    // its values are checked here instead - which covers both spellings. Left
+    // unchecked, a typo like 'freebayes' matches none of the branches below
+    // and the run finishes quietly having called no variants at all.
+    def unknown_callers = callers - ['bcftools', 'deepvariant', 'mutect2', 'mutect']
+    if (unknown_callers) {
+        error "Invalid value(s) for params.variant_callers: ${unknown_callers.join(', ')}. Use any of bcftools, deepvariant, mutect2 - a list in a params file, or comma-separated on the command line."
     }
 
     def reference_dir = params.reference_dir
@@ -212,7 +233,7 @@ workflow {
             index: index
         }
 
-    if (params.alignment.device == 'gpu'){
+    if (params.alignment_device == 'gpu'){
         PARABRICKS_FQ2BAM(aln_in.reads, aln_in.index)
         bam_ch         = PARABRICKS_FQ2BAM.out.bam     // tuple(meta, bam, bai)
         ch_dup_metrics = PARABRICKS_FQ2BAM.out.dup_metrics

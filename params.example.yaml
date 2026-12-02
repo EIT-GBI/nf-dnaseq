@@ -39,13 +39,13 @@ reference_genome: 'sarscov2/genome.fasta'
 trimmer: 'fastp'
 
 # Alignment
-alignment:
-  device: 'cpu' # 'cpu' for bwa+samtools, 'gpu' for Parabricks
+alignment_device: 'cpu' # 'cpu' for bwa+samtools, 'gpu' for Parabricks
 
 skip_variant_calling: false
 
 # bcftools only: it runs on CPU, so this works on your own computer too
-variant_callers: 'bcftools'
+variant_callers:
+  - bcftools
 
 # Variant filtering thresholds. The example reads are too few to pass the usual
 # thresholds (see params.cluster.yaml), so these are turned right down to make
