@@ -51,6 +51,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   parameter, grouped into Input/output, Read trimming, Alignment, Variant
   calling and Advanced. This is what a launch platform (Seqera Platform,
   Sauron) reads to build its run form, and what documents the allowed values.
+- `tower.yml`: report definitions for a launch platform's run page, covering
+  the fastp and FastQC HTML reports, the samtools flagstat summary and the
+  bcftools calls CSV. Inert on a command-line run.
 - `assets/schema_input.json`: a schema for the samplesheet CSV, so a missing
   `reference`, a duplicate `sample` or a non-FASTQ `R1`/`R2` is reported
   per-row before any process runs.

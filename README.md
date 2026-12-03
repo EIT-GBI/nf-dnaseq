@@ -337,6 +337,15 @@ declares it as the string form, which is what `nf-core pipelines schema lint`
 can check and what a launch form renders; `main.nf` checks the caller names
 itself, which covers both spellings.
 
+### Reports on the run page
+
+A second file, [`tower.yml`](tower.yml), tells a launch platform which
+published files to surface as reports once a run finishes: the fastp and
+FastQC HTML pages, the samtools flagstat summaries and the bcftools calls CSV.
+Where several files match one pattern — one per sample here — the platform
+appends a distinguishing suffix. The file has no effect on a run started from
+the command line.
+
 ---
 
 
