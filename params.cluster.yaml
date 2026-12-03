@@ -26,8 +26,7 @@ reference_dir: null
 trimmer: 'fastp'
 
 # Alignment
-alignment:
-  device: 'cpu' # 'cpu' for bwa+samtools, 'gpu' for Parabricks
+alignment_device: 'cpu' # 'cpu' for bwa+samtools, 'gpu' for Parabricks
 
 # Set to true to skip variant calling altogether: no output from any caller
 # (bcftools BCF/VCF/CSV, DeepVariant or Mutect2 VCFs) and no consensus, whatever

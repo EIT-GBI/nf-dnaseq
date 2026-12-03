@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** `alignment.device` is now `alignment_device`, a flat parameter.
+  In a params file:
+
+  ```yaml
+  # before            # now
+  alignment:          alignment_device: 'gpu'
+    device: 'gpu'
+  ```
+
+  and on the command line, `--alignment_device gpu` in place of
+  `--alignment.device gpu`. Flat because a nested parameter cannot be resolved
+  by `nf-core pipelines schema lint` and renders less reliably in a launch
+  form. The internal `scripts.py_samplesheet` became `scripts_py_samplesheet`
+  for the same reason; nothing sets that by hand.
+
+  A params file still carrying the nested form now fails with a message naming
+  the replacement. Nextflow accepts an unknown params-file key silently, so
+  without that check a file asking for `alignment: device: gpu` would have run
+  on CPU without a word - slow rather than broken, and easy to miss.
+
 ### Fixed
 
 - Samplesheet rows without `R1`/`R2` now also find their reads in a folder
@@ -25,6 +47,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `nextflow_schema.json`: a full nf-core-style parameter schema covering every
+  parameter, grouped into Input/output, Read trimming, Alignment, Variant
+  calling and Advanced. This is what a launch platform (Seqera Platform,
+  Sauron) reads to build its run form, and what documents the allowed values.
+- `tower.yml`: report definitions for a launch platform's run page, covering
+  the fastp and FastQC HTML reports, the samtools flagstat summary and the
+  bcftools calls CSV. Inert on a command-line run.
+- `assets/schema_input.json`: a schema for the samplesheet CSV, so a missing
+  `reference`, a duplicate `sample` or a non-FASTQ `R1`/`R2` is reported
+  per-row before any process runs.
+- Parameter validation at run time via the `nf-schema` plugin (pinned to
+  `3.1.0`): `validateParameters()` runs at the top of the workflow and checks
+  every parameter, and the samplesheet, against the schema. `variant_callers`
+  is exempt (`validation.ignoreParams`), because it is a YAML list in a params
+  file and a comma-separated string on the command line, and a schema allows
+  one type; both spellings keep working exactly as before. The schema declares
+  the string form, so `nf-core pipelines schema lint` passes, and the default
+  in `nextflow.config` is now the equivalent scalar `'bcftools'` rather than
+  `['bcftools']` for the same reason. Params files are unaffected.
+- `main.nf` now rejects an unrecognised variant caller instead of ignoring it.
+  A typo such as `freebayes` used to match no branch, so the run finished
+  quietly having called nothing.
 - Samplesheet `R1`/`R2` columns are optional when `fastq_dir` is set: rows
   without them find `<sample>_*R1*.fastq.gz` / `_*R2*` in `fastq_dir`.
 - `manifest {}` block declaring the pipeline name, version and a minimum

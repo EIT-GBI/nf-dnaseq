@@ -110,7 +110,7 @@ jobs:
       - name: GPU path (stub - no GPU available in CI)
         run: |
           nextflow run . -profile test -stub-run \
-            --alignment.device gpu \
+            --alignment_device gpu \
             --variant_callers bcftools,deepvariant,mutect2 \
             --outdir results_gpu_stub
           test -d results_gpu_stub/variants/deepvariant/vcf

@@ -54,7 +54,7 @@ nextflow_pipeline {
             params {
                 outdir          = "$outputDir"
                 variant_callers = 'bcftools,deepvariant,mutect2'
-                alignment       = [device: 'gpu', threads: 2]
+                alignment_device = 'gpu'
             }
         }
 

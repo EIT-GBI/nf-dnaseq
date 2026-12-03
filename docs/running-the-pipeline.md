@@ -404,7 +404,7 @@ Settings you may want later, further down the same file:
 
 | Setting | What it does |
 | --- | --- |
-| `alignment: device:` | `cpu` (default) or `gpu` for the much faster Parabricks alignment |
+| `alignment_device:` | `cpu` (default) or `gpu` for the much faster Parabricks alignment |
 | `skip_variant_calling:` | `true` to stop after alignment and coverage |
 | `variant_callers:` | `bcftools` (CPU), `deepvariant`, `mutect2` (both GPU) |
 | `min_depth`, `min_qual` | how strict variant calling is |
@@ -640,7 +640,7 @@ real analyses on the cluster ([Part 1](#part-1--running-on-the-gbi-cluster)).
 **You can:** run the whole standard pipeline — trimming, QC, alignment,
 coverage and `bcftools` variant calling.
 
-**You cannot:** use the GPU steps. GPU alignment (`alignment.device: gpu`) and
+**You cannot:** use the GPU steps. GPU alignment (`alignment_device: gpu`) and
 the `deepvariant` and `mutect2` callers all need NVIDIA Parabricks, which needs
 cluster GPUs. Leave those settings alone here and use Part 1 instead.
 

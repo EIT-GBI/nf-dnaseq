@@ -1,0 +1,39 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://raw.githubusercontent.com/EIT-GBI/nf-dnaseq/main/assets/schema_input.json",
+    "title": "nf-dnaseq samplesheet schema",
+    "description": "Schema for the samplesheet CSV passed as `samplesheet`",
+    "type": "array",
+    "items": {
+        "type": "object",
+        "properties": {
+            "sample": {
+                "type": "string",
+                "pattern": "^\\S+$",
+                "errorMessage": "Sample name must be given and cannot contain spaces"
+            },
+            "R1": {
+                "type": "string",
+                "pattern": "^(\\S+\\.f(ast)?q(\\.gz)?)?$",
+                "errorMessage": "R1 must be a FASTQ file ('.fastq.gz', '.fq.gz', '.fastq' or '.fq') with no spaces, or be left empty so the reads are looked up in `fastq_dir`"
+            },
+            "R2": {
+                "type": "string",
+                "pattern": "^(\\S+\\.f(ast)?q(\\.gz)?)?$",
+                "errorMessage": "R2 must be a FASTQ file ('.fastq.gz', '.fq.gz', '.fastq' or '.fq') with no spaces, or be left empty so the reads are looked up in `fastq_dir`"
+            },
+            "reference": {
+                "type": "string",
+                "pattern": "^\\S+$",
+                "errorMessage": "A reference must be given for every sample, as a path relative to `reference_dir`, with no spaces"
+            },
+            "platform": {
+                "type": "string",
+                "pattern": "^\\S*$",
+                "errorMessage": "Platform must be a single word, for example ILLUMINA or ELEMENT"
+            }
+        },
+        "required": ["sample", "reference"]
+    },
+    "uniqueEntries": ["sample"]
+}

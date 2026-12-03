@@ -1,0 +1,198 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://raw.githubusercontent.com/EIT-GBI/nf-dnaseq/main/nextflow_schema.json",
+    "title": "nf-dnaseq pipeline parameters",
+    "description": "Short-read DNA-seq: trimming, alignment, QC, coverage and variant calling",
+    "type": "object",
+    "$defs": {
+        "input_output_options": {
+            "title": "Input/output options",
+            "type": "object",
+            "fa_icon": "fas fa-terminal",
+            "description": "Where the reads and the reference genome come from, and where results go.",
+            "required": [
+                "reference_dir",
+                "outdir"
+            ],
+            "properties": {
+                "samplesheet": {
+                    "type": "string",
+                    "format": "file-path",
+                    "exists": true,
+                    "mimetype": "text/csv",
+                    "pattern": "^\\S+\\.csv$",
+                    "errorMessage": "Must be a CSV file ('.csv') that exists, with no spaces in the path",
+                    "schema": "assets/schema_input.json",
+                    "description": "Samplesheet CSV listing the samples to process.",
+                    "help_text": "Columns: `sample` and `reference`, plus optional `R1`, `R2` and `platform`. Leave unset to build a samplesheet automatically from `fastq_dir` and `reference_genome`. Rows that leave `R1`/`R2` out have their reads looked up in `fastq_dir` as `<sample>_*R1*.fastq.gz` / `<sample>_*R2*.fastq.gz`, either directly in that folder or in a sub-folder named after the sample.",
+                    "fa_icon": "fas fa-file-csv"
+                },
+                "fastq_dir": {
+                    "type": "string",
+                    "format": "directory-path",
+                    "description": "Directory of paired-end FASTQ files.",
+                    "help_text": "With no `samplesheet`, the pipeline builds one from every FASTQ pair found here. With a `samplesheet`, this is where rows that leave `R1`/`R2` out find their reads. Either `samplesheet`, or `fastq_dir` together with `reference_genome`, must be set.",
+                    "fa_icon": "fas fa-folder-open"
+                },
+                "reference_dir": {
+                    "type": "string",
+                    "format": "directory-path",
+                    "description": "Root directory holding the reference genomes and their indexes.",
+                    "help_text": "Every `reference` entry in the samplesheet, and `reference_genome`, is resolved relative to this directory. BWA and samtools indexes sitting next to a FASTA are reused; missing ones are built on the fly.",
+                    "fa_icon": "fas fa-folder"
+                },
+                "reference_genome": {
+                    "type": "string",
+                    "pattern": "^\\S+\\.f(ast)?a$",
+                    "errorMessage": "Must be a FASTA file ('.fasta' or '.fa'), given as a path relative to `reference_dir`, for example 'sarscov2/genome.fasta'",
+                    "description": "Reference FASTA, as a path relative to `reference_dir`.",
+                    "help_text": "Only used when no `samplesheet` is given: every sample built from `fastq_dir` is aligned to this reference. For example `sarscov2/genome.fasta`.",
+                    "fa_icon": "fas fa-dna"
+                },
+                "outdir": {
+                    "type": "string",
+                    "format": "directory-path",
+                    "default": "results",
+                    "description": "Directory the published results are written to.",
+                    "help_text": "Overridden by Nextflow's own `-output-dir` / `-o` option when that is given.",
+                    "fa_icon": "fas fa-folder-open"
+                }
+            }
+        },
+        "read_trimming_options": {
+            "title": "Read trimming",
+            "type": "object",
+            "fa_icon": "fas fa-cut",
+            "description": "How the raw reads are trimmed before alignment.",
+            "properties": {
+                "trimmer": {
+                    "type": "string",
+                    "default": "fastp",
+                    "enum": [
+                        "fastp",
+                        "cutadapt"
+                    ],
+                    "description": "Tool used to trim the reads.",
+                    "help_text": "Only `fastp` is implemented; `cutadapt` is reserved and currently fails the run.",
+                    "fa_icon": "fas fa-cut"
+                },
+                "platform": {
+                    "type": "string",
+                    "description": "Sequencing platform recorded as PL in the BAM read group.",
+                    "help_text": "Applies to every sample whose samplesheet row has no `platform` column. Leave unset to keep the aligners on their ILLUMINA default. Typical values: `ILLUMINA`, `ELEMENT`, `ONT`, `PACBIO`, `BGI`.",
+                    "fa_icon": "fas fa-microscope"
+                }
+            }
+        },
+        "alignment_options": {
+            "title": "Alignment",
+            "type": "object",
+            "fa_icon": "fas fa-align-left",
+            "description": "Which aligner the reads go through.",
+            "properties": {
+                "alignment_device": {
+                    "type": "string",
+                    "default": "cpu",
+                    "enum": [
+                        "cpu",
+                        "gpu"
+                    ],
+                    "description": "Run alignment on CPU (bwa + samtools) or GPU (Parabricks fq2bam).",
+                    "help_text": "`gpu` needs a GPU node and the Parabricks container; on the cluster that means the GPU queue. Set it on the command line as `--alignment_device gpu`.",
+                    "fa_icon": "fas fa-microchip"
+                }
+            }
+        },
+        "variant_calling_options": {
+            "title": "Variant calling",
+            "type": "object",
+            "fa_icon": "fas fa-dna",
+            "description": "Which variant callers run, and the thresholds they call with.",
+            "properties": {
+                "skip_variant_calling": {
+                    "type": "boolean",
+                    "description": "Skip variant calling entirely, whatever `variant_callers` says.",
+                    "help_text": "Leaves a run with trimming, QC, alignment and coverage only: no output from any caller, and no consensus.",
+                    "fa_icon": "fas fa-forward"
+                },
+                "variant_callers": {
+                    "type": "string",
+                    "default": "bcftools",
+                    "pattern": "^\\s*(bcftools|deepvariant|mutect2|mutect)(\\s*,\\s*(bcftools|deepvariant|mutect2|mutect))*\\s*$",
+                    "errorMessage": "Must be one or more of 'bcftools', 'deepvariant', 'mutect2', separated by commas, for example 'bcftools,deepvariant'",
+                    "description": "Variant callers to run.",
+                    "help_text": "Any of `bcftools`, `deepvariant`, `mutect2`. On the command line and in this form, comma-separated (`bcftools,deepvariant`); in a params file, either that or a YAML list. `deepvariant` and `mutect2` are Parabricks tools and need a GPU. Ignored when `skip_variant_calling` is true.",
+                    "fa_icon": "fas fa-list-ul"
+                },
+                "min_mapq": {
+                    "type": "integer",
+                    "default": 20,
+                    "minimum": 0,
+                    "maximum": 60,
+                    "description": "Minimum mapping quality for a read to be used in bcftools calling.",
+                    "fa_icon": "fas fa-filter"
+                },
+                "min_qual": {
+                    "type": "integer",
+                    "default": 20,
+                    "minimum": 0,
+                    "description": "Minimum variant QUAL for a bcftools call to be kept.",
+                    "fa_icon": "fas fa-filter"
+                },
+                "min_depth": {
+                    "type": "integer",
+                    "default": 10,
+                    "minimum": 0,
+                    "description": "Minimum read depth for a bcftools call to be kept.",
+                    "fa_icon": "fas fa-layer-group"
+                },
+                "ploidy": {
+                    "type": "integer",
+                    "default": 1,
+                    "minimum": 1,
+                    "description": "Ploidy assumed by bcftools call.",
+                    "fa_icon": "fas fa-clone"
+                }
+            }
+        },
+        "advanced_options": {
+            "title": "Advanced options",
+            "type": "object",
+            "fa_icon": "fas fa-cogs",
+            "description": "Settings most runs never need to change.",
+            "properties": {
+                "ucsc_dir": {
+                    "type": "string",
+                    "format": "directory-path",
+                    "description": "Directory holding the UCSC binaries (bedGraphToBigWig), for `-profile local`.",
+                    "help_text": "Leave unset when the bedtools container provides them, which is the case for every containerised profile.",
+                    "fa_icon": "fas fa-folder"
+                },
+                "scripts_py_samplesheet": {
+                    "type": "string",
+                    "default": "./scripts/generate_samplesheet.py",
+                    "description": "Script that builds a samplesheet from `fastq_dir`, resolved relative to the project directory.",
+                    "hidden": true,
+                    "fa_icon": "fas fa-file-code"
+                }
+            }
+        }
+    },
+    "allOf": [
+        {
+            "$ref": "#/$defs/input_output_options"
+        },
+        {
+            "$ref": "#/$defs/read_trimming_options"
+        },
+        {
+            "$ref": "#/$defs/alignment_options"
+        },
+        {
+            "$ref": "#/$defs/variant_calling_options"
+        },
+        {
+            "$ref": "#/$defs/advanced_options"
+        }
+    ]
+}
