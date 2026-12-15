@@ -9,7 +9,7 @@
 # The version-tag must match a published release tag in that repo (e.g. v1.2.3).
 
 nf-mod-bcftools=1.1.0
-nf-mod-bedtools=1.0.0
+nf-mod-bedtools=1.1.0
 nf-mod-bwa=1.1.0
 nf-mod-fastp=1.0.0
 nf-mod-fastqc=3.0.0

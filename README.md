@@ -374,9 +374,10 @@ outdir/
 ├── trimmed/              # fastp reports (html/json) - not the trimmed FASTQs
 ├── qc/
 │   ├── fastqc/           # FastQC reports
-│   └── flagstat/         # samtools flagstat metrics
+│   ├── flagstat/         # samtools flagstat metrics
+│   └── bigwig/           # bigwig_status.tsv: per sample, track written or skipped
 ├── alignment/            # sorted BAM + index (+ duplicate metrics on the GPU path)
-├── bigwig/               # coverage tracks (.bw)
+├── bigwig/               # coverage tracks (.bw); none for a zero-coverage sample
 ├── consensus/            # consensus FASTA
 └── variants/
     ├── bcftools/
