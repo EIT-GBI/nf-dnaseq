@@ -1,0 +1,35 @@
+# Reports shown on a launch platform's run page (Seqera Platform, Sauron).
+#
+# The platform reads this file from the repository root and turns each pattern
+# below into a clickable report once the run finishes. Patterns are matched
+# against the pipeline's published files; `**/` matches any sub-folder. Where
+# several files match one pattern - one per sample, here - the platform appends
+# a distinguishing suffix, so they do not collide.
+#
+# Worth knowing if a run shows no reports at all: this pipeline publishes
+# through the `output {}` block in main.nf, not the older `publishDir`
+# directive that Seqera's reports documentation describes. That mismatch is the
+# first thing to check, not the patterns below.
+
+reports:
+  "**/*.fastp.html":
+    display: "fastp trimming report"
+    mimeType: "text/html"
+
+  "**/*_fastqc.html":
+    display: "FastQC report"
+    mimeType: "text/html"
+
+  "**/*.flagstat.txt":
+    display: "samtools flagstat"
+    mimeType: "text/plain"
+
+  "**/*.calls.csv":
+    display: "bcftools variant calls"
+    mimeType: "text/csv"
+
+  # Uncomment when MultiQC is added: one summary report in place of the
+  # per-sample FastQC and fastp pages above.
+  #"**/multiqc_report.html":
+  #  display: "MultiQC report"
+  #  mimeType: "text/html"

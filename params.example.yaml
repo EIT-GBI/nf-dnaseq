@@ -39,8 +39,7 @@ reference_genome: 'sarscov2/genome.fasta'
 trimmer: 'fastp'
 
 # Alignment
-alignment:
-  device: 'cpu' # 'cpu' for bwa+samtools, 'gpu' for Parabricks
+alignment_device: 'cpu' # 'cpu' for bwa+samtools, 'gpu' for Parabricks
 
 skip_variant_calling: false
 
