@@ -229,7 +229,9 @@ workflow {
     // A sample with no coverage has no .bw, so this is where it shows up.
     ch_bigwig_status = BEDTOOLS_BIGWIG.out.status
         .map { _meta, tsv -> tsv }
-        .collectFile(name: 'bigwig_status.tsv', keepHeader: true, skip: 1, sort: true)
+        // sort by file name (= sample ID): `sort: true` means arrival order,
+        // which follows task completion and so changes from run to run
+        .collectFile(name: 'bigwig_status.tsv', keepHeader: true, skip: 1, sort: { f -> f.name })
 
     // Variant calling
     // bcftools
