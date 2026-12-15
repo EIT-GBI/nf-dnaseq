@@ -223,7 +223,13 @@ workflow {
             reads: tuple(meta, bam, bai)
             fasta: faidx
         }
-    BEDTOOLS_BIGWIG(bigwig_in.reads, bigwig_in.fasta)  
+    BEDTOOLS_BIGWIG(bigwig_in.reads, bigwig_in.fasta)
+
+    // One row per sample: was a track written, or skipped for zero coverage?
+    // A sample with no coverage has no .bw, so this is where it shows up.
+    ch_bigwig_status = BEDTOOLS_BIGWIG.out.status
+        .map { _meta, tsv -> tsv }
+        .collectFile(name: 'bigwig_status.tsv', keepHeader: true, skip: 1, sort: true)
 
     // Variant calling
     // bcftools
@@ -289,6 +295,7 @@ workflow {
     alignment    = bam_ch
     dup_metrics  = ch_dup_metrics
     bigwig       = BEDTOOLS_BIGWIG.out.bigwig
+    bigwig_status = ch_bigwig_status
     bcf          = ch_bcf
     vcf          = ch_vcf
     csv          = ch_csv
@@ -314,6 +321,7 @@ output {
     alignment    { path 'alignment'            }
     dup_metrics  { path 'alignment'            }
     bigwig       { path 'bigwig'               }
+    bigwig_status { path 'qc/bigwig'           }
     bcf          { path 'variants/bcftools/bcf'}
     vcf          { path 'variants/bcftools/vcf'}
     csv          { path 'variants/bcftools/csv'}

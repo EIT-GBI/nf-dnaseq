@@ -516,11 +516,17 @@ results/
 ├── trimmed/          fastp trimming reports (open the .html in a browser)
 ├── qc/fastqc/        FastQC read-quality reports (.html)
 ├── qc/flagstat/      alignment summary numbers
+├── qc/bigwig/        which samples got a coverage track, and which had none
 ├── alignment/        sorted BAM files + their indexes
 ├── bigwig/           coverage tracks for a genome browser
 ├── consensus/        consensus sequence per sample
 └── variants/         variant calls (VCF)
 ```
+
+A sample with no reads aligned to the reference (for example, one with almost
+nothing left after trimming) gets no file in `bigwig/`. That is not an error:
+the run carries on, and `qc/bigwig/bigwig_status.tsv` lists it as
+`skipped_zero_coverage`.
 
 `samplesheet/samplesheet.csv` is worth a glance on your first run: it records
 which FASTQ files were paired together and what each sample ended up being
@@ -908,6 +914,7 @@ results/
 ├── trimmed/          fastp trimming reports (open the .html in a browser)
 ├── qc/fastqc/        FastQC read-quality reports (.html)
 ├── qc/flagstat/      alignment summary numbers
+├── qc/bigwig/        which samples got a coverage track, and which had none
 ├── alignment/        sorted BAM files + their indexes
 ├── bigwig/           coverage tracks for a genome browser
 ├── consensus/        consensus sequence per sample

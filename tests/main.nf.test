@@ -35,6 +35,12 @@ nextflow_pipeline {
             assert names('qc/fastqc').size() == 8
             assert names('qc/flagstat').size() == 2
             assert names('bigwig').containsAll(['SAMPLE1.bw', 'SAMPLE2.bw'])
+
+            // one collected bigwig QC table: a single header, then one row per sample
+            def bwStatus = new File("$outputDir/qc/bigwig/bigwig_status.tsv").readLines()*.split('\t')
+            assert bwStatus[0] == ['sample', 'status', 'bedgraph_records'] as String[]
+            assert bwStatus.drop(1).collect { it[0..1] } == [['SAMPLE1', 'written'], ['SAMPLE2', 'written']]
+
             assert names('variants/bcftools/bcf').size() == 4
             assert names('variants/bcftools/vcf').size() == 4
             assert names('variants/bcftools/csv').size() == 2
