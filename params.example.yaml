@@ -26,6 +26,10 @@ samplesheet: null
 # Where published results go
 outdir: './results'
 
+# Where Nextflow keeps its intermediate files (large, temporary; delete it once
+# the run is done). null falls back to $NXF_WORK, then to work/ in the launch dir.
+work_dir: null
+
 # The folder of FASTQ pairs, and the reference genome to align them to.
 # reference_genome is resolved relative to reference_dir.
 #

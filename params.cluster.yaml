@@ -12,6 +12,10 @@ samplesheet: null
 # Where published results go
 outdir: './results'
 
+# Where Nextflow keeps its intermediate files (large, temporary; delete it once
+# the run is done). null falls back to $NXF_WORK, then to work/ in the launch dir.
+work_dir: null
+
 # If you don't have a samplesheet, specify a fastq dir and a reference genome.
 # reference_genome is resolved relative to reference_dir.
 # With a samplesheet, fastq_dir is where rows without R1/R2 find their reads.

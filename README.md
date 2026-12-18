@@ -96,7 +96,7 @@ Difference between `RUN_DIR` and `NXF_WORK`:
 - `RUN_DIR` is where your params file and results will be stored.
 - `NXF_WORK` is where Nextflow keeps intermediate files and temporary data. Once the dataset is fully processed, one can safely delete this directory to free up space. By default Nextflow puts it inside the launch directory, but we keep it separate so that space can easily be freed up on Lustre when needed.
 
-`NXF_WORK` only lasts for your current shell session. If you log out before submitting, set it again, or Nextflow will create `work/` inside `RUN_DIR`.
+`NXF_WORK` only lasts for your current shell session. If you log out before submitting, set it again, or Nextflow will create `work/` inside `RUN_DIR`. To avoid that, set `work_dir` in `params.cluster.yaml` instead: it is saved with the run and takes precedence over `NXF_WORK`.
 
 ### 2. Fetch the params file
 
@@ -265,6 +265,7 @@ These live in `params.cluster.yaml`:
 | `reference_genome` | Reference FASTA, **relative to** `reference_dir` |
 | `reference_dir` | Root directory holding reference genomes + indexes |
 | `outdir` | Where published results go |
+| `work_dir` | Where Nextflow keeps intermediate files. `null` falls back to `$NXF_WORK`, then to `work/` in the launch directory |
 | `alignment.device` | `cpu` (bwa/samtools) or `gpu` (Parabricks fq2bam) |
 | `trimmer` | `fastp` (`cutadapt` not yet implemented) |
 | `platform` | Sequencing platform recorded as `PL` in the BAM read group, for samples whose samplesheet row does not set one. Unset records `ILLUMINA` |

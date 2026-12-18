@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `work_dir` parameter: where Nextflow keeps its intermediate files, settable
+  in the params file or as `--work_dir`. Unset falls back to `$NXF_WORK`, then
+  to `work/` in the launch directory; `-work-dir` / `-w` still overrides it.
+
 ### Fixed
 
 - Samplesheet rows without `R1`/`R2` now also find their reads in a folder

@@ -274,6 +274,8 @@ cd $RUN_DIR
 ```
 
 `NXF_WORK` is the setting Nextflow reads to know where its work folder is.
+You can instead set `work_dir` in your params file: it is saved with the run,
+so it survives logging out, and it takes precedence over `NXF_WORK`.
 
 > These settings only last until you log out. If you log out before
 > [Step 6](#step-6--start-the-run), run both blocks above again (with the same
